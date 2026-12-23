@@ -77,6 +77,10 @@ class BanditNodeVisitor:
         self.namespace = b_utils.namespace_path_join(self.namespace, name)
         self.update_scores(self.tester.run_tests(self.context, "FunctionDef"))
 
+    # async functions get the same treatment as regular functions so that
+    # tests registered for "FunctionDef" also run on "async def" nodes
+    visit_AsyncFunctionDef = visit_FunctionDef
+
     def visit_Call(self, node):
         """Visitor for AST Call nodes
 
@@ -232,7 +236,9 @@ class BanditNodeVisitor:
 
         # HACK(tkelsey): this is needed to clean up post-recursion stuff that
         # gets setup in the visit methods for these node types.
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+        if isinstance(
+            node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+        ):
             self.namespace = b_utils.namespace_path_split(self.namespace)[0]
 
     def generic_visit(self, node):

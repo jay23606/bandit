@@ -933,3 +933,15 @@ class FunctionalTests(testtools.TestCase):
             "CONFIDENCE": {"UNDEFINED": 0, "LOW": 0, "MEDIUM": 0, "HIGH": 15},
         }
         self.check_example("huggingface_unsafe_download.py", expect)
+
+    def test_async_function_default_checks(self):
+        """Test function default checks (B107, B503) run on `async def`.
+
+        The example has one `def` and one `async def` with the same insecure
+        defaults, so each check should report once per function.
+        """
+        expect = {
+            "SEVERITY": {"UNDEFINED": 0, "LOW": 2, "MEDIUM": 2, "HIGH": 0},
+            "CONFIDENCE": {"UNDEFINED": 0, "LOW": 0, "MEDIUM": 4, "HIGH": 0},
+        }
+        self.check_example("async-function-defaults.py", expect)
